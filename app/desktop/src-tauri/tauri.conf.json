@@ -42,6 +42,15 @@
     "linux": {
       "appimage": {
         "bundleMediaFramework": true
+      },
+      "deb": {
+        "depends": [
+          "libgtk-3-0",
+          "libwebkit2gtk-4.1-0",
+          "libdbus-1-3"
+        ],
+        "section": "utils",
+        "priority": "optional"
       }
     },
     "macOS": {
