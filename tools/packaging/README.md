@@ -72,6 +72,27 @@ sessions live outside the install directory (`~/.strata` and the platform state 
 Build boxes build without a signing key: the default `tauri.conf.json` has `createUpdaterArtifacts: false`. Signing happens on the
 release PC ([UPDATES.md](UPDATES.md#releasing)).
 
+### The Linux .deb
+
+`cargo tauri build --bundles appimage deb` builds both Linux packages. The AppImage is what the release page publishes; the `.deb` is
+for a machine that keeps its software in apt. Build it with the check, or check a package somebody else built:
+
+```sh
+app/desktop/scripts/make-deb.sh                     # build, check the dependencies, print the SHA-256
+app/desktop/scripts/make-deb.sh --no-build FILE.deb # check a package that already exists
+```
+
+The package installs under `/usr` (`/usr/bin/strata-desktop`, `/usr/lib/Strata/` for the Node, Control, Harness and engine-bundle
+payloads, the desktop entry and the icons). Removing it with apt leaves `~/.strata` and the model folders alone. It carries no engine,
+exactly as the AppImage: the first start downloads the one for the graphics card.
+
+It declares three dependencies, the libraries `strata-desktop` links: `libgtk-3-0`, `libwebkit2gtk-4.1-0` (which brings
+JavaScriptCoreGTK, libsoup-3 and GLib) and `libdbus-1-3`. Tauri writes `Depends` from `bundle.linux.deb.depends` and from nothing
+else, and the AppImage's bundled GStreamer media framework and FUSE are not part of an installed package: the system's libraries are
+used, so the package must not pull software the app never starts. `deb_deps.py` fails when a dependency is missing or one was added,
+and `make-deb.sh` rewrites a control file whose list drifted before it takes the checksum. `tools/test_deb_deps.py` covers the three
+modes with a .deb built on the fly.
+
 ## Strata Control and the engine in the installed app
 
 The installer carries Control, and on a Mac the Metal engine too. Neither fetches anything when it runs.
