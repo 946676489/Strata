@@ -34,6 +34,13 @@ if [ "$BUILD" = 1 ]; then
   command -v cargo >/dev/null 2>&1 || { echo "cargo is not here: install Rust (https://rustup.rs)" >&2; exit 1; }
   command -v npm >/dev/null 2>&1 || { echo "npm is not here: install Node (app/host needs it)" >&2; exit 1; }
   cargo tauri --version >/dev/null 2>&1 || { echo "cargo-tauri is not here: cargo install tauri-cli --version '^2'" >&2; exit 1; }
+  # createUpdaterArtifacts is on, so the bundle step signs the .deb with the updater key. That key is
+  # the one whose public half is `plugins.updater.pubkey`: a package signed with any other key would be
+  # refused by the installed app, so a missing key is worth stopping for instead of building unsigned.
+  [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ] || {
+    echo "TAURI_SIGNING_PRIVATE_KEY is not set: export it with the path of the updater key before building" >&2
+    exit 1
+  }
   ( cd "$DESKTOP" && npm run build:ui && cargo tauri build --bundles deb )
 fi
 
@@ -45,6 +52,13 @@ fi
 
 python3 "$HERE/deb_deps.py" fix "$DEB"
 python3 "$HERE/deb_deps.py" check "$DEB"
+
+# The bundle step signs the package before deb_deps.py rewrites the control field, so sign again:
+# the updater compares the feed's signature with the bytes it actually downloads.
+if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+  cargo tauri signer sign -f "$TAURI_SIGNING_PRIVATE_KEY" -p "${TAURI_SIGNING_PRIVATE_KEY_PASSWORD:-}" "$DEB" >/dev/null
+  echo "signed: $DEB.sig"
+fi
 
 sha256sum "$DEB" > "$DEB.sha256"
 echo

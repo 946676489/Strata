@@ -57,7 +57,7 @@
       "minimumSystemVersion": "15.0",
       "entitlements": "entitlements.plist"
     },
-    "createUpdaterArtifacts": false,
+    "createUpdaterArtifacts": true,
     "windows": {
       "nsis": {
         "installMode": "currentUser",
@@ -74,9 +74,9 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEI2QjA5OTk5MDU1MjFGNUUKUldSZUgxSUZtWm13dHNGRU40N2xOUjdZZGpvcGl0NTB2WGxnS3VTc2RlakpSbnBxUkxndHNFY0oK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDMzMTM5RjgwOTc1QzU3M0YKUldRL1YxeVhnSjhUTThvY1l5MkwzdDZvYldJZWtKUUlFYzBjNzB4OUZPbDNPQzFBemlHd09HSmkK",
       "endpoints": [
-        "https://github.com/Niko1221/Strata/releases/latest/download/latest.json"
+        "https://github.com/946676489/Strata/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"
