@@ -3061,7 +3061,10 @@ async function staticFile(req, res, path) {
     // #7130: the page carries this launch's token (only for the host's own page) and may not be framed by another site (a click on a framed page).
     const html = readFileSync(file, 'utf8');
     const body = Buffer.from(guard.mayHaveToken(req) ? guard.inject(html) : html, 'utf8');
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-length': body.length, 'x-frame-options': 'SAMEORIGIN', 'content-security-policy': "frame-ancestors 'self'" });
+    const frameAncestors = process.env.STRATA_FRAME_ANCESTORS;   // e.g. http://127.0.0.1:35757: let another local page embed this one. Unset keeps SAMEORIGIN.
+    const pageHeaders = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-length': body.length, 'content-security-policy': `frame-ancestors ${frameAncestors || "'self'"}` };
+    if (!frameAncestors) pageHeaders['x-frame-options'] = 'SAMEORIGIN';
+    res.writeHead(200, pageHeaders);
     res.end(req.method === 'HEAD' ? undefined : body);
     return;
   }
