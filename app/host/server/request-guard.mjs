@@ -110,7 +110,15 @@ export function createRequestGuard({ port, bind, env = process.env, token = rand
     mayHaveToken(req) {
       const origin = req.headers?.origin;
       const site = String(req.headers?.['sec-fetch-site'] ?? '').toLowerCase();
-      if (site === 'cross-site' || site === 'same-site') return false;
+      if (site === 'cross-site') return false;
+      if (site === 'same-site') {
+        // The page inside a frame the operator allowed (STRATA_FRAME_ANCESTORS) arrives as a same-site navigation,
+        // so the app's own page would get no token and every folder choice or save would answer "Reload ... and try
+        // again" forever. The frame destination and the configured ancestor are what make it our page.
+        const dest = String(req.headers?.['sec-fetch-dest'] ?? '').toLowerCase();
+        if (dest === 'iframe' && String(env.STRATA_FRAME_ANCESTORS ?? '').trim()) return true;
+        return false;
+      }
       return origin === undefined || originKind(origin, req) !== null;
     },
     /** The page with this launch's token in it (and the same-origin framing rule). */
